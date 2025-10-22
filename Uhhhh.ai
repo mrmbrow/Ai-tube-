@@ -1,0 +1,160 @@
+`html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Tube</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #111; color: #eee; margin: 0; }
+    header { background: #202020; padding: 1em; text-align: center; font-size: 1.5em; }
+    .search-bar, .add-video, .view-saved { display: flex; justify-content: center; margin: 1em; }
+    input[type="text"] { width: 60%; padding: 0.5em; font-size: 1em; }
+    button { padding: 0.5em 1em; margin-left: 0.5em; background: #ff0000; color: white; border: none; cursor: pointer; }
+    .video-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1em; padding: 1em; }
+    .video-card { background: #222; padding: 1em; border-radius: 8px; }
+    iframe { width: 100%; height: 180px; border: none; }
+    .summary { font-size: 0.9em; margin-top: 0.5em; color: #ccc; }
+  </style>
+</head>
+<body>
+  <header>🎥 AI Tube</header>
+
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search videos..." oninput="searchVideos()" />
+  </div>
+
+  <div class="add-video">
+    <input type="text" id="videoLinkInput" placeholder="Paste YouTube link here..." />
+    <button onclick="addVideo()">Add Video</button>
+  </div>
+
+  <div class="view-saved">
+    <button onclick="viewSaved()">View Saved Videos</button>
+    <button onclick="renderVideos(videos)">View All Videos</button>
+  </div>
+
+  <div class="video-feed" id="videoFeed"></div>
+
+  <script>
+    let videos = [
+      {
+        id: "dQw4w9WgXcQ",
+        title: "My Toxic Traits...",
+        summary: "Bryson shares his quirks and flaws in a hilarious animated story."
+      },
+      {
+        id: "7p1ZzHkYv2Y",
+        title: "Weird Dreams",
+        summary: "A surreal dive into Bryson’s strangest dreams — animated and funny."
+      },
+      {
+        id: "Zz3g7wX5f9g",
+        title: "My ADHD Dad",
+        summary: "Life with an ADHD parent, told through Bryson’s signature humor."
+      },
+      {
+        id: "Xx9QeYvK7gU",
+        title: "More Pain",
+        summary: "Bryson recounts painful childhood moments with a comedic twist."
+      },
+      {
+        id: "Yy4rTgJv8hA",
+        title: "I Still Look Young",
+        summary: "The struggle of looking younger than you are — animated and relatable."
+      },
+      {
+        id: "Ww2RtJv9gB9",
+        title: "My Birth Defect",
+        summary: "Bryson opens up about a personal medical condition with humor and heart."
+      },
+      {
+        id: "Vv3QeKv7gC1",
+        title: "My Mario Childhood",
+        summary: "A nostalgic look at growing up with Mario games."
+      },
+      {
+        id: "Uu4RtLv8gD2",
+        title: "Being Homeschooled",
+        summary: "Bryson’s experience with homeschooling — funny and insightful."
+      },
+      {
+        id: "Tt5QeMv9gE3",
+        title: "My Criminal Dogs",
+        summary: "When your pets break the law — animated chaos!"
+      },
+      {
+        id: "Ss6RtNv0gF4",
+        title: "My Dentist Disasters",
+        summary: "Dental horror stories told with animated flair."
+      }
+    ];
+
+    function extractVideoID(url) {
+      const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([\w-]{11})/);
+      return match ? match[1] : null;
+    }
+
+    function addVideo() {
+      const url = document.getElementById("videoLinkInput").value;
+      const id = extractVideoID(url);
+      if (id) {
+        videos.push({ id, title: "User Added Video", summary: "🧠 AI Summary: This is a user-submitted video." });
+        renderVideos(videos);
+        document.getElementById("videoLinkInput").value = "";
+      } else {
+        alert("Invalid YouTube link!");
+      }
+    }
+
+    function saveVideo(videoId) {
+      let saved = JSON.parse(localStorage.getItem("savedVideos")) || [];
+      if (!saved.includes(videoId)) {
+        saved.push(videoId);
+        localStorage.setItem("savedVideos", JSON.stringify(saved));
+        alert("💾 Video saved!");
+      } else {
+        alert("Already saved.");
+      }
+    }
+
+    function viewSaved() {
+      const saved = JSON.parse(localStorage.getItem("savedVideos")) || [];
+      const savedList = videos.filter(v => saved.includes(v.id));
+      renderVideos(savedList);
+    }
+
+    function searchVideos() {
+      const query = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = videos.filter(v =>
+        v.title.toLowerCase().includes(query) ||
+        v.summary.toLowerCase().includes(query)
+      );
+      renderVideos(filtered);
+    }
+
+    function renderVideos(videoList) {
+      const feed = document.getElementById("videoFeed");
+      feed.innerHTML = "";
+
+      videoList.forEach(video => {
+        feed.innerHTML += `
+          <div class="video-card">
+            <iframe src="https://www.youtube.com/embed/${video.id}" allowfullscreen></iframe>
+            <h3>${video.title}</h3>
+            <p class="summary">🧠 ${video.summary}</p>
+            <button onclick="saveVideo('${video.id}')">💾 Save</button>
+          </div>
+        `;
+      });
+
+      if (videoList.length === 0) {
+        feed.innerHTML = "<p style='text-align:center;'>No videos found. Try another search!</p>";
+      }
+    }
+
+    window.onload = () => renderVideos(videos);
+  </script>
+</body>
+</html>
+`
